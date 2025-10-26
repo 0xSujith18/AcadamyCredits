@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Dashboard - EduChain</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1A2980 0%, #26D0CE 100%);
+            --secondary-gradient: linear-gradient(135deg, #26D0CE 0%, #1A2980 100%);
+            --accent-color: #FF6B6B;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --shadow-card: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --text-primary: #2C3E50;
+            --text-secondary: #7F8C8D;
+            --text-white: #FFFFFF;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+        
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #1A2980 0%, #26D0CE 100%);
+            backdrop-filter: blur(20px);
+            border-right: none;
+            color: var(--text-white);
+            padding: 2rem 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 4px 0 25px rgba(0, 0, 0, 0.2);
+            opacity: 1;
+        }
+        
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(36,59,85,0.2) 0%, transparent 50%, rgba(26,43,76,0.1) 100%);
+            pointer-events: none;
+        }
+        
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sidebar-header h2 {
+            font-weight: 600;
+            font-size: 1.4rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 0.5px;
+            color: #FFFFFF;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 1rem 0;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sidebar-menu li {
+            margin: 0.25rem 0;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: #FFFFFF;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin: 0.25rem 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-menu a i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: #FFFFFF;
+        }
+        
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(75,85,99,0.3), transparent);
+            transition: left 0.6s;
+        }
+        
+        .sidebar-menu a:hover::before {
+            left: 100%;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+        }
+        
+        .main-content {
+            background: rgba(31, 41, 55, 0.3);
+            padding: 2rem;
+            position: relative;
+            overflow-y: auto;
+        }
+        
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(75,85,99,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px rgba(107, 114, 128, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-avatar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.3), transparent);
+            border-radius: 50%;
+        }
+        
+        .user-avatar:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 35px rgba(107, 114, 128, 0.6);
+        }
+        
+        .content-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .content-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .content-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(75,85,99,0.2), transparent, rgba(75,85,99,0.2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 177, 157, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 177, 157, 0.6);
+        }
+        
+        .btn-secondary {
+            background: rgba(75, 85, 99, 0.4);
+            color: var(--text-primary);
+            border: 1px solid rgba(75, 85, 99, 0.5);
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(75, 85, 99, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(75, 85, 99, 0.4);
+        }
+        
+        .logout-btn {
+            background: var(--secondary-gradient);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(55, 65, 81, 0.4);
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(55, 65, 81, 0.6);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6b7280;
+            box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .info-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            max-width: 400px;
+            width: 90%;
+            animation: popupSlideIn 0.3s ease;
+            color: var(--text-primary);
+        }
+        
+        @keyframes popupSlideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+            transform: rotate(90deg);
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(31, 41, 55, 0.3);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(75, 85, 99, 0.5);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(75, 85, 99, 0.7);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏛️ University Portal</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="active" onclick="showSection('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="#issue" onclick="showSection('issue')"><i class="fas fa-certificate"></i> Issue Certificate</a></li>
+                <li><a href="#students" onclick="showSection('students')"><i class="fas fa-users"></i> Student Records</a></li>
+                <li><a href="#verify" onclick="showSection('verify')"><i class="fas fa-shield-check"></i> Verify Certificate</a></li>
+                <li><a href="#qr-code" onclick="showSection('qr-code')"><i class="fas fa-qrcode"></i> My QR Code</a></li>
+                <li><a href="#settings" onclick="showSection('settings')"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <div class="user-info">
+                    <div class="user-avatar">🏛️</div>
+                    <div>
+                        <h3 id="universityName">University Admin</h3>
+                        <p id="universityWallet" style="color: #718096; font-size: 0.9rem;">Loading...</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-certificate"></i></div>
+                        <div class="stat-number" id="totalCertificates">0</div>
+                        <div class="stat-label">Certificates Issued</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                        <div class="stat-number" id="totalStudents">0</div>
+                        <div class="stat-label">Students Enrolled</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-number" id="pendingRequests">0</div>
+                        <div class="stat-label">Pending Requests</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Verification Rate</div>
+                    </div>
+                </div>
+                
+                <div class="content-section">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivity">
+                        <p>No recent activity</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Issue Certificate Section -->
+            <div id="issue" class="section" style="display: none;">
+                <div class="content-section">
+                    <h3>Issue New Certificate</h3>
+                    <form id="issueForm" class="form">
+                        <div class="form-group">
+                            <label for="studentAddress">Student Wallet Address:</label>
+                            <input type="text" id="studentAddress" placeholder="0x..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentName">Student Name:</label>
+                            <input type="text" id="studentName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="course">Course/Degree:</label>
+                            <input type="text" id="course" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="graduationDate">Graduation Date:</label>
+                            <input type="date" id="graduationDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="degreeHash">Degree Hash:</label>
+                            <input type="text" id="degreeHash" placeholder="Double-click to generate" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Issue Certificate</button>
+                    </form>
+                    <div id="issueResult" class="result"></div>
+                </div>
+            </div>
+            
+            <!-- Students Section -->
+            <div id="students" class="section" style="display: none;">
+                <div class="content-section">
+                    <h3>Student Records (Read-Only)</h3>
+                    <div class="form-group">
+                        <label for="searchTokenId">Search by Token ID:</label>
+                        <input type="number" id="searchTokenId" placeholder="Enter token ID">
+                        <button onclick="viewStudentRecord()" class="btn-secondary">Search</button>
+                        <button onclick="downloadCertificatePDF()" class="btn-primary" style="margin-left: 10px;">📄 Download as PDF</button>
+                    </div>
+                    <div id="studentRecords" class="result"></div>
+                </div>
+            </div>
+            
+            <!-- Verify Section -->
+            <div id="verify" class="section" style="display: none;">
+                <div class="content-section">
+                    <h3>Verify Certificate</h3>
+                    <div class="form-group">
+                        <label for="verifyTokenId">Certificate Token ID:</label>
+                        <input type="number" id="verifyTokenId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="verifyHash">Degree Hash (optional):</label>
+                        <input type="text" id="verifyHash">
+                    </div>
+                    <button onclick="verifyCertificate()" class="btn-primary">Verify Certificate</button>
+                    <button onclick="downloadVerifiedCertificatePDF()" class="btn-secondary" style="margin-left: 10px;">📄 Download PDF</button>
+                    <div id="verifyResult" class="result"></div>
+                </div>
+            </div>
+            
+            <!-- QR Code Section -->
+            <div id="qr-code" class="section" style="display: none;">
+                <div class="content-section">
+                    <h3>University QR Code</h3>
+                    <form id="qrInfoForm" class="form" style="margin-bottom: 2rem;">
+                        <div class="form-group">
+                            <label for="qrEmail">Email:</label>
+                            <input type="email" id="qrEmail" placeholder="admin@university.edu" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="qrUsername">Username:</label>
+                            <input type="text" id="qrUsername" placeholder="University Admin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="qrDepartment">Department:</label>
+                            <input type="text" id="qrDepartment" placeholder="Administration" required>
+                        </div>
+                        <button type="button" onclick="generateQRWithInfo()" class="btn-primary">Generate QR Code</button>
+                    </form>
+                    <div class="qr-section">
+                        <div id="universityQR" style="margin: 1rem 0;"></div>
+                        <button onclick="downloadQR()" class="btn-secondary" style="display: none;" id="downloadBtn">Download QR Code</button>
+                        <a href="qr-scanner.html" class="btn-secondary" style="display: inline-block; text-decoration: none; margin-left: 1rem;">📱 Scan QR Code</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Section -->
+            <div id="settings" class="section" style="display: none;">
+                <div class="content-section">
+                    <h3>University Profile & Settings</h3>
+                    
+                    <!-- Profile Section -->
+                    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4>Profile Information</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; align-items: center;">
+                            <div>
+                                <div id="profileAvatar" style="width: 80px; height: 80px; background: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin-bottom: 1rem;">🏛️</div>
+                                <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+                                <button onclick="document.getElementById('avatarUpload').click()" class="btn-secondary" style="font-size: 0.8rem;">Change Avatar</button>
+                            </div>
+                            <div>
+                                <p><strong>Wallet Address:</strong> <span id="profileWallet">Loading...</span></p>
+                                <p><strong>Login Method:</strong> <span id="profileLoginMethod">Loading...</span></p>
+                                <p><strong>Member Since:</strong> <span id="profileMemberSince">2024</span></p>
+                                <p><strong>Certificates Issued:</strong> <span id="profileCertCount">0</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Settings Form -->
+                    <form id="settingsForm" class="form">
+                        <!-- Basic Information -->
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                            <h4 style="margin-bottom: 1.5rem; color: #2d3748;">🏛️ Basic Information</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1rem;">
+                                <div class="form-group">
+                                    <label for="universityNameInput">University Name:</label>
+                                    <input type="text" id="universityNameInput" placeholder="Enter university name" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="universityCode">University Code:</label>
+                                    <input type="text" id="universityCode" placeholder="e.g., MIT, VIT" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1rem;">
+                                <div class="form-group">
+                                    <label for="universityEmail">Contact Email:</label>
+                                    <input type="email" id="universityEmail" placeholder="admin@university.edu" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="universityPhone">Phone Number:</label>
+                                    <input type="tel" id="universityPhone" placeholder="+1 (555) 123-4567" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1rem;">
+                                <div class="form-group">
+                                    <label for="universityWebsite">Website:</label>
+                                    <input type="url" id="universityWebsite" placeholder="https://university.edu" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="universityEstablished">Established Year:</label>
+                                    <input type="number" id="universityEstablished" placeholder="1950" min="1800" max="2024" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="universityAddress">Address:</label>
+                                <textarea id="universityAddress" placeholder="University address" rows="3" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; resize: vertical;"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="universityDescription">Description:</label>
+                                <textarea id="universityDescription" placeholder="Brief description of the university" rows="3" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; resize: vertical;"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Security & Privacy Settings -->
+                        <div style="background: #f0fff4; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                            <h4 style="margin-bottom: 1.5rem; color: #2d3748;">🔒 Security & Privacy</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="checkbox" id="enableNotifications" style="margin: 0;">
+                                        <span>📧 Email Notifications</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="checkbox" id="enableTwoFactor" style="margin: 0;">
+                                        <span>🔐 Two-Factor Authentication</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="checkbox" id="autoBackup" style="margin: 0;">
+                                        <span>💾 Auto Backup Settings</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                        <input type="checkbox" id="publicProfile" style="margin: 0;">
+                                        <span>👁️ Public Profile Visibility</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; padding: 1rem; background: #f7fafc; border-radius: 8px;">
+                            <button type="submit" class="btn-primary" style="min-width: 150px;">✅ Update Settings</button>
+                            <button type="button" onclick="exportSettings()" class="btn-secondary" style="min-width: 150px;">📤 Export Settings</button>
+                            <button type="button" onclick="resetSettings()" class="btn-secondary" style="background: #e53e3e; min-width: 150px;">🔄 Reset to Default</button>
+                        </div>
+                    </form>
+                    <div id="settingsResult" class="result"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="fix-wallet.js"></script>
+    <script src="university-dashboard-script.js"></script>
+</body>
+</html>
